@@ -44,7 +44,7 @@ Online orders cannot cancel through the app until gateway payment reconciliation
 
 ## Checks and production
 
-npm.cmd test checks Firebase auth boundaries, legacy account linking, shoe-size validation, payment signatures and return rules. npm.cmd run build produces client/dist. npm.cmd start serves the API and built storefront using paths independent of the current working directory.
+npm.cmd test checks Firebase auth boundaries, legacy account linking, shoe-size validation, payment signatures, return rules, MongoDB image handlers and separate frontend/backend URLs. npm.cmd run build produces client/dist. npm.cmd start serves the API and built storefront using paths independent of the current working directory. Set SERVE_CLIENT=false for a separate frontend Static Site.
 
 Before launch, validate actual Firebase providers and admin claims, MongoDB transactions, test-mode payment capture, webhooks and refunds using your accounts. Browser visual QA and external services cannot be verified without configured access. Configure production HTTPS, allowed origins, shipping operations, support, store policies and real product content. Google Fonts and Unsplash images are external sample assets.
 
@@ -66,8 +66,8 @@ Refund panels show amounts, status and references. Online refunds can be checked
 
 Owner dashboard > Products > Add shoe/Edit shoe supports selecting or dragging JPG/PNG/WebP photos from your device. Preview uploaded photos, remove them from the product gallery or set the main photo, then save the product. Up to eight photos total, five MB per file. Upload APIs require owner authorization. The server decodes real image bytes, rejects unsupported files, removes metadata and saves resized WebP images with generated filenames.
 
-Uploaded images are stored in the root uploads/ directory and served through /uploads/. Keep that directory on persistent storage and include it in backups when deploying. Images uploaded to a canceled product form remain on disk; removal from the gallery does not delete files referenced by older orders. A future cloud-storage deployment can replace the local image store.
+Uploaded images are stored as optimized WebP bytes in the MongoDB photos collection and served through /uploads/. MongoDB must be connected for uploads. Photos survive Render restarts and redeploys without a persistent disk. Photo storage uses the database storage allowance; include it in backups. Images uploaded to a canceled product form remain in MongoDB; removal from the gallery does not delete photos referenced by older orders. Run npm run photos:migrate locally before deployment if older generated photos exist in uploads/.
 
 ## GitHub and Render
 
-See [DEPLOY_RENDER.md](DEPLOY_RENDER.md) for GitHub setup, required environment variables and Render deployment. The repository includes GitHub Actions checks and a Render Blueprint with persistent photo storage.
+See [DEPLOY_RENDER.md](DEPLOY_RENDER.md) for GitHub setup, required environment variables and Render deployment. The repository includes GitHub Actions checks and a Render Blueprint for a free backend Web Service plus a frontend Static Site, with photo bytes stored in MongoDB.

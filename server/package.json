@@ -9,7 +9,8 @@
     "setup": "node scripts/setup-env.js",
     "test": "node --test policy.test.js payments.test.js inventory.test.js authentication.test.js commerce.test.js tracking.test.js uploads.test.js",
     "admin": "node scripts/set-admin.js",
-    "payments:check": "node scripts/check-payments.js"
+    "payments:check": "node scripts/check-payments.js",
+    "photos:migrate": "node scripts/migrate-photos.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

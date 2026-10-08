@@ -17,7 +17,7 @@ import {catalog} from './catalog.js';
 import {canReturn,transitions,serviceTransitions} from './policy.js';
 import {deliveryFor,policySnapshot} from './commerce.js';
 import {trackingInput,historyEvent,validatedRefund} from './tracking.js';
-import {uploadDirectory,imageUpload,savePhotos} from './uploads.js';
+import {imageUpload,savePhotos,servePhoto} from './uploads.js';
 const app=express();
 if(process.env.RENDER==='true') app.set('trust proxy',1);
 const configured=!!process.env.MONGODB_URI;
@@ -34,7 +34,8 @@ const auth=createAuth({configured,getFirebase:firebaseAuth,users:User});
 const admin=requireAdmin;
 app.get('/api/auth/me',auth,(req,res)=>res.json({user:{name:req.user.name,email:req.user.email,role:req.user.role}}));
 app.post('/api/admin/uploads',auth,admin,rateLimit({windowMs:60000,limit:20}),imageUpload,savePhotos);
-app.use('/uploads',express.static(uploadDirectory,{index:false,dotfiles:'deny',maxAge:'1d',setHeaders:res=>res.setHeader('X-Content-Type-Options','nosniff')}));
+app.get('/uploads/:name',servePhoto);
+app.use('/uploads',(_,res)=>res.sendStatus(404));
 app.get('/api/admin/products',auth,admin,async(req,res)=>res.json(await Product.find().sort({createdAt:-1})));
 app.get('/api/orders',auth,async(req,res)=>res.json(await Order.find(req.user.role==='admin'?{}:{user:req.user.id}).sort({createdAt:-1})));
 app.post('/api/orders',auth,async(req,res)=>{const {items,address,paymentMethod}=req.body;if(!Array.isArray(items)||!items.length||items.length>50||!['COD','Razorpay'].includes(paymentMethod)||!address?.name||!address.line||!address.city||!/^\d{6}$/.test(address.pincode)||!/^\d{10}$/.test(address.phone))return res.status(400).json({message:'Enter a complete address, 10-digit phone and 6-digit pincode.'});if(paymentMethod==='Razorpay'&&!gateway)return res.status(503).json({message:'Payment gateway is not configured.'});const session=await mongoose.startSession();let order;try{await session.withTransaction(async()=>{const rows=[];for(const item of items){if(!Number.isInteger(item.quantity)||item.quantity<1||item.quantity>20||!mongoose.isValidObjectId(item.product)||!shoeSizes.includes(item.size))throw Error('Invalid cart item');const p=await Product.findOneAndUpdate({_id:item.product,active:{$ne:false},sizes:{$elemMatch:{size:item.size,stock:{$gte:item.quantity}}}},{$inc:{stock:-item.quantity,'sizes.$.stock':-item.quantity}},{new:true,session});if(!p)throw Error('A product or selected size is out of stock');const delivery=deliveryFor(p,address.pincode);if(!delivery.available)throw Error(p.name+' cannot be delivered to this pincode');if(paymentMethod==='COD'&&!delivery.codAvailable)throw Error('Cash on delivery is unavailable for '+p.name);rows.push({product:p.id,name:p.name,price:p.price,quantity:item.quantity,image:p.image,size:item.size,...policySnapshot(p)});}const subtotal=rows.reduce((s,p)=>s+p.price*p.quantity,0);[order]=await Order.create([{user:req.user.id,items:rows,address,paymentMethod,statusHistory:[historyEvent('Placed','Customer')],total:(subtotal+(subtotal>=1499?0:99))*100}],{session});});}finally{await session.endSession();}if(gateway&&paymentMethod==='Razorpay'){try{const remote=await gateway.orders.create({amount:order.total,currency:'INR',receipt:order.id});order.razorpayOrderId=remote.id;await order.save();}catch(error){await release(order);throw error;}}res.status(201).json(order);});
@@ -70,7 +71,10 @@ app.post('/api/admin/orders/:id/refund-status',auth,admin,async(req,res)=>{if(!g
 app.post('/api/admin/products',auth,admin,async(req,res)=>{const input=productInput(req.body);res.status(201).json(await Product.create({...input,rating:0,reviews:0}));});
 app.patch('/api/admin/products/:id',auth,admin,async(req,res)=>{const p=await Product.findById(req.params.id);if(!p)return res.status(404).json({message:'Product not found'});Object.assign(p,productInput(req.body,p.toObject()));await p.save();res.json(p);});
 const clientDist=fileURLToPath(new URL('../client/dist/',import.meta.url));
-app.use(express.static(clientDist));
-app.get('/{*path}',(req,res)=>res.sendFile('index.html',{root:clientDist}));
+app.use('/api',(_,res)=>res.status(404).json({message:'API endpoint not found.'}));
+if(process.env.SERVE_CLIENT!=='false'){
+ app.use(express.static(clientDist));
+ app.get('/{*path}',(req,res)=>res.sendFile('index.html',{root:clientDist}));
+}
 app.use((error,req,res,next)=>{if(error.code==='LIMIT_FILE_SIZE')return res.status(400).json({message:'Each photo must be 5 MB or smaller.'});if(error.name==='MulterError')return res.status(400).json({message:'Upload up to 8 images at once, using the images field.'});console.error(error.message);res.status(error.name==='CastError'?400:400).json({message:error.code===11000?'Record already exists.':error.message||'Request failed.'});});
 app.listen(process.env.PORT||5000,()=>console.log(`API running on port ${process.env.PORT||5000} (${configured?'MongoDB':'catalog demo'})`));

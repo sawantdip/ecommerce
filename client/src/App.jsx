@@ -2,6 +2,7 @@ import React,{useState,useEffect} from 'react';
 import {Search,ShoppingBag,Heart,ArrowUpRight,ArrowRight,Truck,ShieldCheck,RotateCcw,X,Plus,Minus,User,Check,Package,SlidersHorizontal,ChevronRight,Footprints,LayoutDashboard} from 'lucide-react';
 import {auth,firebaseReady,watchAuth,login,register,googleLogin,resetPassword,logout,verifyEmail} from './firebase';
 import {money,picture,categories,readLocal} from './store';
+import {apiUrl} from './api-origin.js';
 import Orders from './Orders';
 import AdminDashboard from './AdminDashboard';
 import useReveal from './useReveal';
@@ -16,7 +17,7 @@ export default function App(){
  const [checkoutSelection,setCheckoutSelection]=useState(null),[authReturn,setAuthReturn]=useState(null),[profileError,setProfileError]=useState('');
  const [address,setAddress]=useState({name:'',phone:'',line:'',city:'',pincode:''}),[payment,setPayment]=useState('COD');
  const notify=s=>{setToast(s);setTimeout(()=>setToast(''),5000);};
- async function api(path,options={}){const token=auth?.currentUser?await auth.currentUser.getIdToken():null;const response=await fetch('/api'+path,{...options,headers:{...(options.body instanceof FormData?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{}),...options.headers}});const data=await response.json().catch(()=>({message:'Unable to read server response'}));if(!response.ok)throw Error(data.message||'Request failed');return data;}
+ async function api(path,options={}){const token=auth?.currentUser?await auth.currentUser.getIdToken():null;const response=await fetch(apiUrl(path),{...options,headers:{...(options.body instanceof FormData?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{}),...options.headers}});const data=await response.json().catch(()=>({message:'Unable to read server response'}));if(!response.ok)throw Error(data.message||'Request failed');return data;}
  async function run(fn){setBusy(true);try{await fn();}catch(e){notify(e.message?.replace('Firebase: ','')||'Something went wrong');}finally{setBusy(false);}}
  async function refreshCatalog(){setProducts(await api('/products'));}
  useEffect(()=>{Promise.all([api('/products'),api('/config')]).then(([p,c])=>{setProducts(p);setConfig(c);}).catch(e=>notify(e.message));localStorage.removeItem('everyday-session');},[]);

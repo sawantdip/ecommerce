@@ -1,21 +1,17 @@
 # yaml-language-server: $schema=https://render.com/schema/render.yaml.json
 services:
   - type: web
-    name: stride-store
+    name: stride-api
     runtime: node
-    plan: starter
-    buildCommand: npm ci --include=dev && npm run build
-    startCommand: npm start
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start --workspace server
     healthCheckPath: /api/health
-    disk:
-      name: shoe-uploads
-      mountPath: /var/data/uploads
-      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
-      - key: UPLOAD_DIR
-        value: /var/data/uploads
+      - key: SERVE_CLIENT
+        value: "false"
       - key: MONGODB_URI
         sync: false
       - key: CLIENT_ORIGIN
@@ -33,6 +29,19 @@ services:
       - key: RAZORPAY_KEY_SECRET
         sync: false
       - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+
+  - type: web
+    name: stride-frontend
+    runtime: static
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: client/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
         sync: false
       - key: VITE_FIREBASE_API_KEY
         sync: false

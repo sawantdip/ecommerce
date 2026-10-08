@@ -14,8 +14,9 @@
     "start": "npm run start --workspace server",
     "seed": "npm run seed --workspace server",
     "setup": "npm run setup --workspace server",
-    "test": "npm run test --workspace server",
-    "payments:check": "npm run payments:check --workspace server"
+    "test": "npm run test --workspaces --if-present",
+    "payments:check": "npm run payments:check --workspace server",
+    "photos:migrate": "npm run photos:migrate --workspace server"
   },
   "devDependencies": {
     "concurrently": "^9.2.0"
