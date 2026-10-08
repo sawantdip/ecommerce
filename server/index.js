@@ -74,4 +74,3 @@ app.use(express.static(clientDist));
 app.get('/{*path}',(req,res)=>res.sendFile('index.html',{root:clientDist}));
 app.use((error,req,res,next)=>{if(error.code==='LIMIT_FILE_SIZE')return res.status(400).json({message:'Each photo must be 5 MB or smaller.'});if(error.name==='MulterError')return res.status(400).json({message:'Upload up to 8 images at once, using the images field.'});console.error(error.message);res.status(error.name==='CastError'?400:400).json({message:error.code===11000?'Record already exists.':error.message||'Request failed.'});});
 app.listen(process.env.PORT||5000,()=>console.log(`API running on port ${process.env.PORT||5000} (${configured?'MongoDB':'catalog demo'})`));
-
