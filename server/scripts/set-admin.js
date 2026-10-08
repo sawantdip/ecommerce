@@ -1,0 +1,14 @@
+import dotenv from 'dotenv';
+import {fileURLToPath} from 'node:url';
+import {firebaseAuth} from '../firebase.js';
+dotenv.config({path:fileURLToPath(new URL('../.env',import.meta.url))});
+const email=process.argv[2];
+if(!email) throw Error('Usage: npm run admin --workspace server -- admin@example.com');
+const auth=firebaseAuth();
+if(!auth) throw Error('Configure Firebase Admin credentials in server/.env first');
+const user=await auth.getUserByEmail(email);
+if(!process.env.ADMIN_FIREBASE_UID)throw Error('Set ADMIN_FIREBASE_UID in server/.env to your Firebase user UID first. Admin access stays disabled until configured.');
+if(user.uid!==process.env.ADMIN_FIREBASE_UID)throw Error('This account is not the configured store owner.');
+if(!user.emailVerified || user.disabled)throw Error('The owner account must have a verified email and be enabled.');
+await auth.setCustomUserClaims(user.uid,{...user.customClaims,admin:true});
+console.log('Admin access granted. Sign out and sign back in to refresh the Firebase token.');

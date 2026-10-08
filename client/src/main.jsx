@@ -1,0 +1,10 @@
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import App from './App';
+import './style.css';
+import './shoes.css';
+import './motion.css';
+import './commerce.css';
+import './tracking.css';
+import './uploads.css';
+createRoot(document.getElementById('root')).render(<App/>);

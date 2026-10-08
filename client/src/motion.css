@@ -1,0 +1,66 @@
+@keyframes stride-rise {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes stride-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes stride-dialog {
+  from { opacity: 0; transform: translateY(18px) scale(.975); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes stride-toast {
+  from { opacity: 0; transform: translate(-50%, 14px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@keyframes stride-bag {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.32); }
+}
+
+.hero-copy > * { animation: stride-rise 650ms cubic-bezier(.2,.7,.2,1) both; }
+.hero-copy > :nth-child(2) { animation-delay: 80ms; }
+.hero-copy > :nth-child(3) { animation-delay: 160ms; }
+.hero-copy > :nth-child(4) { animation-delay: 240ms; }
+.hero-copy > :nth-child(5) { animation-delay: 320ms; }
+.shoe-visual { animation: stride-fade 800ms ease both; }
+.hero-label { animation: stride-rise 600ms 300ms both; }
+
+.reveal-ready { opacity: 0; transform: translateY(22px); }
+.reveal-ready.reveal-visible {
+  opacity: 1; transform: translateY(0);
+  transition: opacity 560ms ease, transform 560ms cubic-bezier(.2,.7,.2,1);
+}
+.product-grid > .reveal-ready:nth-child(4n + 2), .dashboard-stats > :nth-child(2) { transition-delay: 55ms; }
+.product-grid > .reveal-ready:nth-child(4n + 3), .dashboard-stats > :nth-child(3) { transition-delay: 110ms; }
+.product-grid > .reveal-ready:nth-child(4n), .dashboard-stats > :nth-child(4) { transition-delay: 165ms; }
+.reveal-ready:focus-within { opacity: 1; transform: none; }
+
+.overlay { animation: stride-fade 180ms ease both; }
+.modal { animation: stride-dialog 260ms cubic-bezier(.2,.7,.2,1) both; }
+.toast { animation: stride-toast 230ms ease both; }
+.bag-button span { animation: stride-bag 320ms ease; }
+.shoe-sizes button, .wish, .secondary, .primary, .tabs button, .google-login, .icon-action {
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+.primary:active:not(:disabled), .secondary:active:not(:disabled), .wish:active { transform: scale(.97); }
+.shoe-sizes button.selected { box-shadow: 0 0 0 3px #dbe5c6; }
+.primary svg, .quick-add svg, .text-link svg { transition: transform 220ms ease; }
+.dashboard-sidebar nav button { transition: background-color 180ms ease, color 180ms ease; }
+.cart-row { animation: stride-rise 250ms ease both; }
+
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover:not(:disabled), .secondary:hover:not(:disabled) { transform: translateY(-2px); }
+  .primary:hover svg, .quick-add:hover svg { transform: translate(2px, -2px); }
+  .text-link:hover svg { transform: translateX(4px); }
+  .wish:hover { transform: scale(1.08); }
+  .product-photo { transition: box-shadow 250ms ease; }
+  .product:hover .product-photo { box-shadow: 0 10px 24px #28311c12; }
+}
+@media (max-width: 760px) {
+  .product-grid > .reveal-ready:nth-child(odd) { transition-delay: 0ms; }
+  .product-grid > .reveal-ready:nth-child(even) { transition-delay: 65ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .reveal-ready { opacity: 1; transform: none; }
+  .product:hover .photo-link img, .primary:hover, .wish:hover { transform: none; }
+}

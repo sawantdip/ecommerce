@@ -1,0 +1,6 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {validateSizes,productInput} from './inventory.js';
+test('rejects duplicate, invalid, fractional and negative size inventory',()=>{for(const sizes of [[{size:'UK 7',stock:-1}],[{size:'UK 7',stock:1.5}],[{size:'US 7',stock:1}],[{size:'UK 7',stock:1},{size:'UK 7',stock:2}]])assert.throws(()=>validateSizes(sizes));});
+test('product stock comes from individual sizes, ignoring submitted totals',()=>{const p=productInput({name:'Runner',brand:'Stride',category:'Running',price:2000,stock:999,sizes:[{size:'UK 7',stock:2},{size:'UK 8',stock:3}]});assert.equal(p.stock,5);assert.throws(()=>productInput({...p,category:'Electronics'}));});
+test('admin product policies preserve explicit disabled settings and reject invalid coverage',()=>{const base={name:'Shoe',brand:'Stride',category:'Sneakers',price:1999,sizes:[{size:'UK 7',stock:3}],codAvailable:false,returnDays:0,replacementDays:7};const p=productInput(base);assert.equal(p.codAvailable,false);assert.equal(p.returnDays,0);assert.equal(productInput({price:2499},p).codAvailable,false);for(const change of [{returnDays:-1},{replacementDays:31},{codAvailable:'false'},{serviceablePincodes:['000000']},{deliveryMinDays:8,deliveryMaxDays:3}])assert.throws(()=>productInput({...base,...change}));});

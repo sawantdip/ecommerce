@@ -1,0 +1,26 @@
+{
+  "name": "@everyday/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --watch-path=. index.js",
+    "start": "node index.js",
+    "seed": "node seed.js",
+    "setup": "node scripts/setup-env.js",
+    "test": "node --test policy.test.js payments.test.js inventory.test.js authentication.test.js commerce.test.js tracking.test.js uploads.test.js",
+    "admin": "node scripts/set-admin.js",
+    "payments:check": "node scripts/check-payments.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "firebase-admin": "^14.5.0",
+    "helmet": "^8.1.0",
+    "mongoose": "^8.18.0",
+    "multer": "^2.4.0",
+    "razorpay": "^2.9.6",
+    "sharp": "^0.35.5"
+  }
+}
